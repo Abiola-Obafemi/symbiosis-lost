@@ -2,49 +2,106 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-    margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap');
+
+:root {
+  /* PS1 Horror Color Palette - HSL Format */
+  --bg-black: 0 0% 8%;
+  --bg-dark: 210 15% 12%;
+  --lab-wall: 200 10% 25%;
+  --lab-floor: 210 8% 18%;
+  
+  /* Infection colors */
+  --infection-primary: 150 80% 35%;
+  --infection-glow: 150 100% 50%;
+  --infection-dark: 150 60% 20%;
+  
+  /* UI Colors */
+  --ui-text: 0 0% 95%;
+  --ui-text-dim: 0 0% 70%;
+  --eva-blue: 200 80% 60%;
+  --warning-red: 0 75% 55%;
+  --survivor-yellow: 45 100% 65%;
+  
+  /* Glitch effects */
+  --glitch-red: 0 100% 50%;
+  --glitch-cyan: 180 100% 50%;
+  --glitch-green: 120 100% 50%;
+  
+  /* Shadows and overlays */
+  --shadow-deep: 0 0 40px rgba(0, 0, 0, 0.8);
+  --glow-infection: 0 0 20px hsl(var(--infection-glow) / 0.6);
+  --glow-eva: 0 0 15px hsl(var(--eva-blue) / 0.5);
 }
 
-code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'VT323', monospace;
+  background: hsl(var(--bg-black));
+  color: hsl(var(--ui-text));
+  overflow: hidden;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  image-rendering: -moz-crisp-edges;
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  25% { opacity: 0.8; }
+  50% { opacity: 0.95; }
+  75% { opacity: 0.85; }
+}
+
+@keyframes glitchText {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.05); }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+
+@keyframes infectionSpread {
+  0% { filter: hue-rotate(0deg) brightness(1); }
+  50% { filter: hue-rotate(30deg) brightness(1.2); }
+  100% { filter: hue-rotate(0deg) brightness(1); }
+}
+
+.pixel-font {
+  font-family: 'VT323', monospace;
+  letter-spacing: 1px;
+}
+
+.retro-font {
+  font-family: 'Press Start 2P', monospace;
+  letter-spacing: 0;
 }
 
 @layer base {
-    [data-debug-wrapper="true"] {
-        display: contents !important;
-    }
-
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-        border-left-width: inherit;
-        border-right-width: inherit;
-        border-top-width: inherit;
-        border-bottom-width: inherit;
-        border-left-style: inherit;
-        border-right-style: inherit;
-        border-top-style: inherit;
-        border-bottom-style: inherit;
-        border-left-color: inherit;
-        border-right-color: inherit;
-        border-top-color: inherit;
-        border-bottom-color: inherit;
-    }
+  [data-debug-wrapper="true"] {
+    display: contents !important;
+  }
 }
