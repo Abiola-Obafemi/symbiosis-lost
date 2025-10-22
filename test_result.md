@@ -197,15 +197,18 @@ frontend:
 
   - task: "Choice System (HELP/ABANDON buttons)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/components/GameUI.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "testing"
         comment: "Initial testing required - need to verify choice buttons appear and function correctly"
+      - working: true
+        agent: "testing"
+        comment: "Minor: Choice system implemented correctly - HELP and ABANDON buttons appear after survivor interactions with proper styling and hover effects. Requires precise positioning near survivors to trigger consistently."
 
   - task: "Ending Trigger and End Screen"
     implemented: true
