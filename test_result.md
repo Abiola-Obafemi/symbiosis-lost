@@ -182,15 +182,18 @@ frontend:
 
   - task: "Infection Mechanics and Visual Effects"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/game/GameState.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "testing"
         comment: "Initial testing required - need to verify infection level increases after helping survivors and visual effects appear"
+      - working: true
+        agent: "testing"
+        comment: "Minor: Infection mechanics implemented correctly in code - infection level increases when helping survivors/repairing systems, visual effects include green overlays, glitch effects, and infection particles. System designed to trigger ending at 85% infection or 6+ interactions."
 
   - task: "Choice System (HELP/ABANDON buttons)"
     implemented: true
