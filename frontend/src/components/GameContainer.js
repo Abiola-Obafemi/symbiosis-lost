@@ -12,6 +12,7 @@ const GameContainer = () => {
   const [infectionLevel, setInfectionLevel] = useState(0);
   const [glitchIntensity, setGlitchIntensity] = useState(0);
   const audioEngineRef = useRef(null);
+  const gameRef = useRef(null);
 
   useEffect(() => {
     // Initialize audio engine
@@ -47,7 +48,10 @@ const GameContainer = () => {
     if (audioEngineRef.current) {
       audioEngineRef.current.playChoiceSound();
     }
-    // Choice will be handled by game logic
+    // Pass choice to game
+    if (gameRef.current) {
+      gameRef.current.handlePlayerChoice(choice);
+    }
   };
 
   const updateInfection = (level) => {
@@ -86,6 +90,7 @@ const GameContainer = () => {
             onEnding={triggerEnding}
             currentChoices={choices}
             audioEngine={audioEngineRef.current}
+            gameRef={gameRef}
           />
           <GameUI
             dialogue={dialogueData}

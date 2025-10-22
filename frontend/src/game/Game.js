@@ -12,6 +12,7 @@ class Game {
     
     this.lastTimestamp = 0;
     this.waitingForChoice = false;
+    this.pendingSurvivor = null;
     
     // Initialize game state
     this.gameState = new GameState();
@@ -20,7 +21,7 @@ class Game {
     this.world = new World(this.gameState);
     
     // Initialize player
-    this.player = new Player(100, 300, this.gameState);
+    this.player = new Player(100, 400, this.gameState);
     
     // Initialize camera
     this.camera = new Camera(canvas.width, canvas.height, this.world.width, this.world.height);
@@ -87,7 +88,7 @@ class Game {
 
   checkInteractions() {
     // Check for nearby interactables
-    const nearbyObjects = this.world.getInteractableObjects(this.player.x, this.player.y, 60);
+    const nearbyObjects = this.world.getInteractableObjects(this.player.x, this.player.y, 80);
     
     if (nearbyObjects.length > 0) {
       const obj = nearbyObjects[0];
@@ -104,60 +105,91 @@ class Game {
         if (!obj.interacted) {
           this.handleMachineInteraction(obj);
         }
+      } else if (obj.type === 'door') {
+        if (!obj.unlocked) {
+          this.handleDoorInteraction(obj);
+        }
       }
     }
   }
 
   handleSurvivorInteraction(survivor) {
     const dialogues = [
-      "Please... help me. I can't move.",
-      "The infection... it's spreading. But I need your help.",
-      "I'm trapped here. Can you free me?",
-      "Something's wrong with this place... but I need assistance."
+      "Please... help me. I can't move. The systems are malfunctioning.",
+      "The infection... something's spreading. But I need your help to escape.",
+      "I'm trapped here. My leg is injured. Can you free me?",
+      "Something's wrong with this place... the air feels heavy. Please help.",
+      "I've been here for days. The systems keep failing. Help me get out.",
+      "My colleague didn't make it. Please, I don't want to die here."
     ];
     
     const dialogue = dialogues[Math.floor(Math.random() * dialogues.length)];
     this.callbacks.onDialogue(dialogue, 'SURVIVOR');
+    this.pendingSurvivor = survivor;
     
     setTimeout(() => {
       this.callbacks.onChoices({
-        help: 'Help the survivor (spreads infection)',
+        help: 'Help the survivor',
         abandon: 'Leave them behind'
       });
       
       this.waitingForChoice = true;
-      
-      // Wait for choice
-      const checkChoice = setInterval(() => {
-        if (!this.waitingForChoice) {
-          clearInterval(checkChoice);
-          // Assume helped if we continue
-          survivor.interacted = true;
-          survivor.helped = true;
-          this.gameState.spreadInfection(15);
-          this.gameState.helpedSurvivors++;
-          
-          setTimeout(() => {
-            this.callbacks.onDialogue(
-              "Thank you... I feel... strange. But better. I think.",
-              'SURVIVOR'
-            );
-          }, 500);
-          
-          setTimeout(() => {
-            this.callbacks.onDialogue(
-              "Compassion detected. Subject showing optimal behavior patterns. Continue.",
-              'EVA'
-            );
-          }, 3000);
-        }
-      }, 100);
     }, 2000);
+  }
+
+  handlePlayerChoice(choice) {
+    if (this.pendingSurvivor) {
+      const survivor = this.pendingSurvivor;
+      survivor.interacted = true;
+      
+      if (choice === 'help') {
+        survivor.helped = true;
+        this.gameState.spreadInfection(15);
+        this.gameState.helpedSurvivors++;
+        
+        setTimeout(() => {
+          this.callbacks.onDialogue(
+            "Thank you... I feel... strange. But better. I think.",
+            'SURVIVOR'
+          );
+        }, 500);
+        
+        setTimeout(() => {
+          this.callbacks.onDialogue(
+            "Compassion detected. Subject showing optimal behavior patterns. Continue.",
+            'EVA'
+          );
+        }, 3000);
+      } else {
+        // Abandon
+        survivor.helped = false;
+        survivor.abandoned = true;
+        this.gameState.abandonedSurvivors++;
+        
+        setTimeout(() => {
+          this.callbacks.onDialogue(
+            "Wait... please don't leave me! PLEASE!",
+            'SURVIVOR'
+          );
+        }, 500);
+        
+        setTimeout(() => {
+          this.callbacks.onDialogue(
+            "Interesting. Subject displays selective empathy. Continue observation.",
+            'EVA'
+          );
+        }, 3000);
+      }
+      
+      this.pendingSurvivor = null;
+    }
+    
+    this.waitingForChoice = false;
   }
 
   handleConsoleInteraction(console) {
     this.callbacks.onDialogue(
-      "System console detected. Repairs initiated...",
+      "System console detected. Running diagnostics... Initiating repairs.",
       'EVA'
     );
     
@@ -167,15 +199,15 @@ class Game {
       this.gameState.repairedSystems++;
       
       this.callbacks.onDialogue(
-        "Console repaired. Power restored to sector. Well done.",
+        "Console repaired. Power restored to sector. Atmospheric processors stabilizing.",
         'EVA'
       );
-    }, 1500);
+    }, 2000);
   }
 
   handleMachineInteraction(machine) {
     this.callbacks.onDialogue(
-      "Critical machinery detected. Attempting repair...",
+      "Critical machinery detected. Analyzing system failures... Attempting repair.",
       'EVA'
     );
     
@@ -185,16 +217,32 @@ class Game {
       this.gameState.repairedSystems++;
       
       const messages = [
-        "Machinery restored. Life support systems stabilizing.",
-        "Equipment operational. Atmospheric processors online.",
-        "Systems nominal. You're doing excellent work, Technician."
+        "Machinery restored. Life support systems operational.",
+        "Equipment repaired. Decontamination systems online.",
+        "Systems nominal. You're doing excellent work, Technician.",
+        "Repair successful. Environmental controls restored."
       ];
       
       this.callbacks.onDialogue(
         messages[Math.floor(Math.random() * messages.length)],
         'EVA'
       );
-    }, 1500);
+    }, 2000);
+  }
+
+  handleDoorInteraction(door) {
+    if (this.gameState.repairedSystems >= door.requiresRepairs) {
+      door.unlocked = true;
+      this.callbacks.onDialogue(
+        `Door unlocked. Access granted to ${door.nextArea}.`,
+        'EVA'
+      );
+    } else {
+      this.callbacks.onDialogue(
+        `Door locked. Repair ${door.requiresRepairs} systems to unlock access.`,
+        'EVA'
+      );
+    }
   }
 
   render() {

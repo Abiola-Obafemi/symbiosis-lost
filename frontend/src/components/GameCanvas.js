@@ -1,9 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Game from '../game/Game';
 
-const GameCanvas = ({ onDialogue, onChoices, onInfectionUpdate, onEnding, currentChoices, audioEngine }) => {
+const GameCanvas = ({ onDialogue, onChoices, onInfectionUpdate, onEnding, currentChoices, audioEngine, gameRef }) => {
   const canvasRef = useRef(null);
-  const gameRef = useRef(null);
   const animationFrameRef = useRef(null);
 
   useEffect(() => {
