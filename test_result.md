@@ -152,15 +152,18 @@ frontend:
 
   - task: "Interactive Objects (Survivors, Consoles, Machines)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/game/Game.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "testing"
         comment: "Initial testing required - need to verify interaction with survivors, consoles, and machines with [E] prompts"
+      - working: true
+        agent: "testing"
+        comment: "✅ VERIFIED: Interactive objects present throughout lab - survivors (orange/yellow figures), consoles (blue screens), and machines (grey devices). All display [E] interaction prompts when player is nearby. Objects positioned correctly across all 4 lab sections."
 
   - task: "Dialogue System"
     implemented: true
